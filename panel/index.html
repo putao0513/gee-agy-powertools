@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Powertools for Orca</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-title { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.5px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .sparkline { width: 100%; height: 34px; display: block; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 14px; font-weight: 600; }
+    .pill-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+    .pill-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .hm-calendar-head {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .hm-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .hm-cell {
+      height: 30px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .hm-empty {
+      background: transparent;
+      border-color: transparent;
+    }
+    .hm-1 { background: #d1fae5; border-color: #a7f3d0; color: #065f46; }
+    .hm-2 { background: #6ee7b7; border-color: #34d399; color: #064e3b; }
+    .hm-3 { background: #10b981; border-color: #059669; color: #ffffff; font-weight: 600; }
+    .hm-4 { background: #047857; border-color: #065f46; color: #ffffff; font-weight: 600; }
+    .hm-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding-top: 6px;
+    }
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .table-wrap { overflow-x: auto; }
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .kpi-grid, .split-grid { grid-template-columns: 1fr !important; }
+      .donut-wrap { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span style="color:var(--accent);">⚡</span>
+      <span>Antigravity Powertools</span>
+      <span class="badge" id="statusBadge">连接中...</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="pill-group">
+        <button class="pill-btn active" id="provAll" onclick="setProvider('all')">全部</button>
+        <button class="pill-btn" id="provAgy" onclick="setProvider('Antigravity')">Antigravity</button>
+        <button class="pill-btn" id="provCodex" onclick="setProvider('Codex')">Codex</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabOverview" onclick="switchTab('overview')">概览</button>
+        <button class="tab-btn" id="tabSessions" onclick="switchTab('sessions')">会话明细</button>
+        <button class="tab-btn" id="btnExpand" onclick="toggleExpand()" title="全屏或放大查看">⛶ 放大</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 概览 Tab -->
+  <div id="viewOverview">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-title">对话与工具步数</div>
+        <div class="kpi-val" id="kpiSteps">-</div>
+        <div class="kpi-sub" id="kpiSessionsSub">- 个会话</div>
+        <svg class="sparkline" id="sparkSteps" viewBox="0 0 200 34" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="card">
+        <div class="kpi-title">累计估算 Token</div>
+        <div class="kpi-val" id="kpiTokens">-</div>
+        <div class="kpi-sub">基于 transcript 字符量估算</div>
+        <svg class="sparkline" id="sparkTokens" viewBox="0 0 200 34" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="card">
+        <div class="kpi-title">参考估算费用 (USD)</div>
+        <div class="kpi-val" id="kpiCost">-</div>
+        <div class="kpi-sub" id="kpiAvgCost">单会话均价 -</div>
+        <svg class="sparkline" id="sparkCost" viewBox="0 0 200 34" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <span class="section-title">每日强度（最近 30 天）</span>
+          <span class="badge" id="bestDayBadge" style="margin-left:8px;">最好的一天: -</span>
+        </div>
+        <div class="pill-group">
+          <button class="pill-btn active" id="metricTokens" onclick="setMetric('tokens')">Token</button>
+          <button class="pill-btn" id="metricSteps" onclick="setMetric('steps')">步数</button>
+          <button class="pill-btn" id="metricCost" onclick="setMetric('costUsd')">费用</button>
+        </div>
+      </div>
+      <div class="hm-calendar-head">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="hm-grid" id="heatmapGrid"></div>
+      <div class="hm-legend">
+        <span>30 天前</span>
+        <span style="display:flex;align-items:center;gap:4px;">
+          少
+          <span class="hm-cell" style="width:12px;height:12px;"></span>
+          <span class="hm-cell hm-1" style="width:12px;height:12px;"></span>
+          <span class="hm-cell hm-2" style="width:12px;height:12px;"></span>
+          <span class="hm-cell hm-3" style="width:12px;height:12px;"></span>
+          <span class="hm-cell hm-4" style="width:12px;height:12px;"></span>
+          多
+        </span>
+        <span>今天</span>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="card">
+        <div class="section-title">Token 分布（按模型）</div>
+        <div class="donut-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110" id="donutTokens"></svg>
+          <div class="legend-list" id="legendTokens"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">费用分布（按模型）</div>
+        <div class="donut-wrap">
+          <svg width="110" height="110" viewBox="0 0 110 110" id="donutCost"></svg>
+          <div class="legend-list" id="legendCost"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="providerCards" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-title" style="margin-bottom:10px;">实时额度监控（Antigravity & Codex）</div>
+      <div id="quotaGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:8px;">模型数据明细</div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>模型</th>
+            <th>会话数</th>
+            <th>步数</th>
+            <th>估算 Token</th>
+            <th>参考费用</th>
+          </tr>
+        </thead>
+        <tbody id="modelTableBody"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 会话明细 Tab -->
+  <div id="viewSessions" style="display:none;">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-title" style="margin-bottom:8px;">最近活跃会话（点击行查看最近 20 步）</div>
+      <table>
+        <thead>
+          <tr>
+            <th>会话标题</th>
+            <th>关联模型</th>
+            <th>步数</th>
+            <th>估算 Token</th>
+            <th>参考费用</th>
+            <th>最后更新</th>
+          </tr>
+        </thead>
+        <tbody id="sessionRows"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="detailBox" style="display:none;">
+      <div class="section-title" id="detailTitle" style="margin-bottom:8px;">会话明细</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Step</th>
+            <th>Source</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>字符数</th>
+          </tr>
+        </thead>
+        <tbody id="detailRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = 'http://127.0.0.1:18790';
+    const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
+    let currentMetric = 'tokens';
+    let currentProvider = 'all';
+    let cachedData = null;
+
+    function setProvider(p) {
+      currentProvider = p;
+      document.getElementById('provAll').classList.toggle('active', p === 'all');
+      document.getElementById('provAgy').classList.toggle('active', p === 'Antigravity');
+      document.getElementById('provCodex').classList.toggle('active', p === 'Codex');
+      refresh();
+    }
+
+    function toggleExpand() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {
+          window.open(location.href, '_blank');
+        });
+      } else {
+        window.open(location.href, '_blank');
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('viewOverview').style.display = tab === 'overview' ? 'block' : 'none';
+      document.getElementById('viewSessions').style.display = tab === 'sessions' ? 'block' : 'none';
+      document.getElementById('tabOverview').classList.toggle('active', tab === 'overview');
+      document.getElementById('tabSessions').classList.toggle('active', tab === 'sessions');
+    }
+
+    function setMetric(m) {
+      currentMetric = m;
+      document.getElementById('metricTokens').classList.toggle('active', m === 'tokens');
+      document.getElementById('metricSteps').classList.toggle('active', m === 'steps');
+      document.getElementById('metricCost').classList.toggle('active', m === 'costUsd');
+      if (cachedData) renderHeatmap(cachedData.heatmap || {});
+    }
+
+    function formatCompact(n) {
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + 'M';
+      if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
+      return String(n);
+    }
+
+    function renderSparkline(svgId, values, color) {
+      const svg = document.getElementById(svgId);
+      const max = Math.max(...values, 1);
+      const pts = values.map((v, i) => {
+        const x = (i / Math.max(values.length - 1, 1)) * 200;
+        const y = 30 - (v / max) * 26;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}" />`;
+    }
+
+    function renderHeatmap(heatmap) {
+      const grid = document.getElementById('heatmapGrid');
+      const now = new Date();
+      const days = [];
+      let maxVal = 0;
+      let bestDay = '-';
+      let bestVal = 0;
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const info = heatmap[key] || { steps: 0, tokens: 0, costUsd: 0 };
+        const val = info[currentMetric] || 0;
+        if (val > maxVal) maxVal = val;
+        if (val > bestVal) { bestVal = val; bestDay = key.slice(5); }
+        days.push({ key, info, val });
+      }
+
+      document.getElementById('bestDayBadge').textContent = `最好的一天: ${bestDay}`;
+      // 计算首日星期偏移（周一=0 ... 周日=6），对齐标准日历网格
+      const firstDate = new Date(now);
+      firstDate.setDate(now.getDate() - 29);
+      const offset = (firstDate.getDay() + 6) % 7;
+      const blanks = Array.from({ length: offset }, () => '<div class="hm-cell hm-empty"></div>');
+
+      grid.innerHTML = blanks.concat(days.map(({ key, info, val }) => {
+        let cls = 'hm-cell';
+        if (val > 0 && maxVal > 0) {
+          const ratio = val / maxVal;
+          if (ratio >= 0.75) cls += ' hm-4';
+          else if (ratio >= 0.45) cls += ' hm-3';
+          else if (ratio >= 0.15) cls += ' hm-2';
+          else cls += ' hm-1';
+        }
+        const tip = `${key}: ${info.steps} 步 / ${formatCompact(info.tokens)} tokens / $${(info.costUsd || 0).toFixed(2)}`;
+        return `<div class="${cls}" title="${tip}">${key.slice(8)}</div>`;
+      })).join('');
+    }
+
+    function renderDonut(svgId, legendId, items, total, formatter) {
+      const svg = document.getElementById(svgId);
+      const legend = document.getElementById(legendId);
+      const r = 42;
+      const c = 2 * Math.PI * r;
+      let offset = 0;
+
+      const circles = items.map((item, idx) => {
+        const pct = total > 0 ? item.value / total : 0;
+        const dash = pct * c;
+        const el = `<circle cx="55" cy="55" r="${r}" fill="none" stroke="${COLORS[idx % COLORS.length]}" stroke-width="14" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" transform="rotate(-90 55 55)" />`;
+        offset += dash;
+        return el;
+      }).join('');
+
+      svg.innerHTML = `<circle cx="55" cy="55" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="14" />${circles}`;
+      legend.innerHTML = items.map((item, idx) => {
+        const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="legend-item">
+            <span><span class="dot" style="background:${COLORS[idx % COLORS.length]};"></span>${item.name}</span>
+            <span style="color:var(--muted);">${formatter(item.value)} (${pct}%)</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchSummary(provider) {
+      if (window.orca?.panels?.invoke) {
+        return await window.orca.panels.invoke('getSummary', { provider });
+      }
+      const res = await fetch(`${BASE_URL}/api/summary?provider=${encodeURIComponent(provider)}`);
+      return await res.json();
+    }
+
+    async function fetchSessionDetail(id) {
+      if (window.orca?.panels?.invoke) {
+        return await window.orca.panels.invoke('getSessionDetail', { id });
+      }
+      const res = await fetch(`${BASE_URL}/api/session?id=${encodeURIComponent(id)}`);
+      if (!res.ok) return null;
+      return await res.json();
+    }
+
+    async function loadDetail(id) {
+      const data = await fetchSessionDetail(id);
+      if (!data) return;
+      document.getElementById('detailTitle').textContent = `会话明细（最近 20 步）：${data.title || id.slice(0, 12)}`;
+      document.getElementById('detailRows').innerHTML = data.steps.map(st => `
+        <tr>
+          <td>${st.stepIndex ?? '-'}</td>
+          <td>${st.source}</td>
+          <td>${st.type}</td>
+          <td>${st.status}</td>
+          <td>${st.contentChars}</td>
+        </tr>
+      `).join('');
+      document.getElementById('detailBox').style.display = 'block';
+    }
+
+    async function refresh() {
+      const badge = document.getElementById('statusBadge');
+      try {
+        const data = await fetchSummary(currentProvider);
+        cachedData = data;
+
+        const provEntries = Object.entries(data.byProvider || {});
+        document.getElementById('providerCards').innerHTML = provEntries.map(([name, p]) => `
+          <div class="card" style="cursor:pointer;" onclick="setProvider('${name}')">
+            <div class="kpi-title">${name}</div>
+            <div class="kpi-val" style="font-size:20px;">${formatCompact(p.tokens)} <span style="font-size:12px;font-weight:400;color:var(--muted);">tokens</span></div>
+            <div class="kpi-sub" style="margin-bottom:0;">${p.sessions} 会话 · ${p.steps} 步 · $${p.costUsd.toFixed(2)}</div>
+          </div>
+        `).join('');
+
+        const quotas = data.quotas || [];
+        document.getElementById('quotaGrid').innerHTML = quotas.length
+          ? quotas.map(q => {
+              const barColor = q.remainingPct > 30 ? 'var(--accent)' : (q.remainingPct > 10 ? 'var(--amber)' : '#ef4444');
+              const resetStr = q.resetAt ? new Date(q.resetAt).toLocaleString() : '-';
+              return `
+                <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:#f8fafc;">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+                    <strong>${q.provider} · ${q.bucket}</strong>
+                    <span style="color:${barColor};font-weight:600;">剩余 ${q.remainingPct}%</span>
+                  </div>
+                  <div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:6px;">
+                    <div style="height:100%;width:${q.remainingPct}%;background:${barColor};"></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--muted);">重置: ${resetStr}</div>
+                </div>
+              `;
+            }).join('')
+          : '<div style="font-size:12px;color:var(--muted);">暂无额度读数</div>';
+
+        document.getElementById('kpiSteps').textContent = formatCompact(data.totalEntries);
+        document.getElementById('kpiSessionsSub').textContent = `${data.totalSessions} 个会话`;
+        document.getElementById('kpiTokens').textContent = formatCompact(data.totalEstimatedTokens);
+        document.getElementById('kpiCost').textContent = '$' + (data.totalEstimatedCostUsd || 0).toFixed(2);
+        const avg = data.totalSessions > 0 ? (data.totalEstimatedCostUsd / data.totalSessions) : 0;
+        document.getElementById('kpiAvgCost').textContent = `单会话均价 $${avg.toFixed(3)}`;
+
+        // 最近 14 天趋势折线
+        const now = new Date();
+        const sArr = [], tArr = [], cArr = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const info = (data.heatmap || {})[d.toISOString().slice(0, 10)] || { steps: 0, tokens: 0, costUsd: 0 };
+          sArr.push(info.steps);
+          tArr.push(info.tokens);
+          cArr.push(info.costUsd);
+        }
+        renderSparkline('sparkSteps', sArr, '#10b981');
+        renderSparkline('sparkTokens', tArr, '#3b82f6');
+        renderSparkline('sparkCost', cArr, '#f59e0b');
+
+        renderHeatmap(data.heatmap || {});
+
+        const sortedModels = Object.entries(data.byModel || {})
+          .map(([name, m]) => ({ name, ...m }))
+          .sort((a, b) => b.tokens - a.tokens);
+        const topModels = sortedModels.slice(0, 5);
+
+        renderDonut('donutTokens', 'legendTokens', topModels.map(m => ({ name: m.name, value: m.tokens })), data.totalEstimatedTokens, formatCompact);
+        renderDonut('donutCost', 'legendCost', topModels.map(m => ({ name: m.name, value: m.costUsd })), data.totalEstimatedCostUsd, v => '$' + v.toFixed(2));
+
+        document.getElementById('modelTableBody').innerHTML = sortedModels.map(m => `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td>${m.sessions}</td>
+            <td>${m.steps}</td>
+            <td>${formatCompact(m.tokens)}</td>
+            <td>$${m.costUsd.toFixed(2)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('sessionRows').innerHTML = data.sessions.slice(0, 20).map(s => `
+          <tr class="clickable" onclick="loadDetail('${s.conversationId}')">
+            <td title="${s.conversationId}">${s.title}</td>
+            <td><span class="badge">${s.model || '-'}</span></td>
+            <td>${s.lineCount}</td>
+            <td>${formatCompact(s.estimatedTokens)}</td>
+            <td>$${(s.estimatedCostUsd || 0).toFixed(3)}</td>
+            <td>${new Date(s.mtimeMs).toLocaleString()}</td>
+          </tr>
+        `).join('');
+
+        badge.textContent = '已连接 · ' + new Date().toLocaleTimeString();
+      } catch {
+        badge.textContent = 'Sidecar 未启动 (127.0.0.1:18790)';
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>
