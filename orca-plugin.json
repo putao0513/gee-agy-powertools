@@ -3,22 +3,19 @@
   "id": "gee-agy-powertools",
   "publisher": "gee",
   "name": "Antigravity Powertools for Orca",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "execution": "sandboxed-ui",
-  "worker": "worker.mjs",
   "description": "Orca 中 Antigravity 与 Codex 的实时额度、Token 统计与日历热力图监控面板。",
   "license": "MIT",
   "engines": {
-    "orca": ">=1.4.245"
+    "orca": ">=1.4.248"
   },
   "contributes": {
     "statusBarItems": [
       {
         "id": "agy-powertools-status",
         "text": "AGY: --",
-        "tooltip": "点击打开 Antigravity Powertools 监控面板",
-        "alignment": "right",
-        "priority": 100
+        "tooltip": "点击打开 Antigravity Powertools 监控面板"
       }
     ],
     "panels": [
