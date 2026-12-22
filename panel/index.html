@@ -200,10 +200,15 @@
     }
     .table-wrap { overflow-x: auto; }
     @media (max-width: 560px) {
-      body { padding: 12px; }
-      .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
-      .kpi-grid, .split-grid { grid-template-columns: 1fr !important; }
+      body { padding: 10px; overflow-x: hidden; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .topbar > div { flex-wrap: wrap; }
+      .pill-group, .tabs { flex-wrap: wrap; width: 100%; }
+      .kpi-grid, .split-grid { grid-template-columns: 1fr !important; gap: 10px; }
+      .card { padding: 12px; }
+      .kpi-val { font-size: 20px; }
       .donut-wrap { flex-direction: column; align-items: flex-start; }
+      .hm-cell { height: 24px; font-size: 10px; }
     }
   </style>
 </head>
@@ -609,8 +614,8 @@
         `).join('');
 
         badge.textContent = '已连接 · ' + new Date().toLocaleTimeString();
-      } catch {
-        badge.textContent = 'Sidecar 未启动 (127.0.0.1:18790)';
+      } catch (err) {
+        badge.textContent = '连接失败: ' + (err?.message || 'Sidecar 未启动');
       }
     }
 
